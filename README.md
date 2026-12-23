@@ -10,7 +10,7 @@ App web para celular con la rutina semanal en casa (pesa rusa 10 kg, barra y 2 e
 
 ### 1. Firebase (proyecto personal nuevo)
 1. Entra a https://console.firebase.google.com → **Agregar proyecto** → nombre `rutina-en-casa`. Google Analytics: no es necesario.
-2. **Firestore Database** → Crear base de datos → modo producción → ubicación `southamerica-east1` (São Paulo).
+2. **Firestore Database** → Crear base de datos → modo producción → ubicación `southamerica-west1` (Santiago).
 3. En Firestore → pestaña **Reglas**: pega el contenido de `firestore.rules` y publica.
 4. **Configuración del proyecto** (engranaje) → **Tus apps** → ícono web `</>` → registra la app (sin Hosting). Copia el objeto `firebaseConfig`.
 5. **Configuración del proyecto → Cloud Messaging → Certificados push web → Generar par de claves.** Copia la clave.
