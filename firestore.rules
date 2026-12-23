@@ -1,0 +1,22 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Cada teléfono que activa los recordatorios guarda aquí su token.
+    // Nadie puede leer la lista desde la app; solo el envío automático (cuenta de servicio) la lee.
+    match /tokens/{tokenId} {
+      allow read: if false;
+      allow create, update: if request.resource.data.keys().hasOnly(['token', 'createdAt', 'ua'])
+        && request.resource.data.token == tokenId
+        && tokenId.size() < 400
+        && request.resource.data.ua is string
+        && request.resource.data.ua.size() <= 200;
+      allow delete: if true;
+    }
+
+    // Todo lo demás (incluido el control de envíos) queda cerrado para la app.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

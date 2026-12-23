@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rutina en casa</title>
+<meta name="description" content="Rutina semanal en casa con pesa rusa, barra y elásticos: figuras animadas, videos, temporizador y recordatorios.">
+<meta name="theme-color" content="#111113">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rutina">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0b0c;--fg:#f4f4f5;--card:#18181b;--band:#111113;--line:#2c2c31;--bline:rgba(255,255,255,.14);--mut:#a1a1aa;--acc:#c6ff3d;--accfg:#0b0b0c;--fback:#5e5e66;--disp:"Barlow Condensed",Barlow,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:var(--disp);line-height:1.05;margin:0;text-wrap:balance}
+button{font:inherit;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.top{background:radial-gradient(120% 140% at 100% 0%,rgba(198,255,61,.2),transparent 55%),var(--band);padding:calc(28px + env(safe-area-inset-top)) 0 18px}
+.top h1{font-weight:800;font-size:clamp(38px,8vw,52px)}
+.top h1 span{color:var(--acc)}
+.sub{margin:4px 0 16px;opacity:.9}
+.panel{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.06);border:1px solid var(--bline);border-radius:16px;padding:8px;max-width:640px}
+.sq{flex:none;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:10px;background:rgba(255,255,255,.1);color:var(--fg);font-size:22px}
+.sq:disabled{opacity:.35;cursor:default}
+.wk{flex:1;display:flex;flex-direction:column;line-height:1.25}
+.wk b{font:700 22px/1.1 var(--disp);color:var(--acc)}
+.wk small{font-size:14px;opacity:.8}
+.rem{margin-top:12px;width:100%;max-width:640px;min-height:56px;display:flex;align-items:center;gap:12px;padding:8px 16px;border-radius:16px;border:1px solid var(--bline);background:rgba(255,255,255,.06);color:var(--fg);text-align:left}
+.rem[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--accfg)}
+.rem svg{flex:none}
+.rem span{display:flex;flex-direction:column;line-height:1.2}
+.rem b{font:700 19px var(--disp)}
+.rem small{font-size:13px;opacity:.8}
+.hint{margin:8px 0 0;font-size:14px;color:var(--acc);max-width:640px}
+
+.days{position:sticky;top:0;z-index:10;background:var(--band);border-bottom:1px solid var(--line);padding:8px 0 12px}
+.drow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.drow button{min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:2px solid var(--bline);border-radius:10px;background:transparent;color:var(--fg);padding:4px 0}
+.drow b{font:700 19px/1 var(--disp)}
+.drow small{font-size:11.5px;opacity:.85}
+.drow button[aria-current=true]{background:var(--acc);border-color:var(--acc);color:var(--accfg)}
+.drow button[aria-current=true] small{opacity:1;font-weight:600}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <h1>Rutina <span>en casa</span></h1>
+    <p class="sub">Pesa rusa 10 kg · barra · 2 elásticos</p>
+    <div class="panel">
+      <button class="sq" id="wkm" aria-label="Semana anterior">−</button>
+      <div class="wk"><b id="wkn">Semana 1</b><small id="wkt"></small></div>
+      <button class="sq" id="wkp" aria-label="Semana siguiente">+</button>
+    </div>
+    <button class="rem" id="rem" aria-pressed="false">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+      <span><b id="remt">Activar recordatorios</b><small>8:00 y 21:00 · lun, mar, jue y vie</small></span>
+    </button>
+    <p class="hint" id="hint" hidden></p>
+  </div>
+</header>
+
+<nav class="days" aria-label="Días de la semana"><div class="wrap drow" id="days"></div></nav>
+
+<style>
+main{padding:28px 0 44px}
+.dh{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin-bottom:16px}
+.dh h2{font-weight:800;font-size:clamp(32px,6vw,44px)}
+.fmt{margin:8px 0 0;color:var(--mut);max-width:62ch}
+.prog{font-weight:600;white-space:nowrap}
+.prog span{color:var(--acc);font:800 26px var(--disp)}
+details.warm{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:16px}
+details.warm summary{font-weight:600;cursor:pointer}
+details.warm ul{margin:8px 0 0;padding-left:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:16px}
+.card{display:grid;grid-template-columns:160px minmax(0,1fr);gap:16px;padding:16px;background:var(--card);border:2px solid var(--line);border-radius:16px;transition:border-color .2s}
+.card.done{border-color:var(--acc)}
+.fig{position:relative;aspect-ratio:1;border:0;padding:0;border-radius:12px;background:var(--bg);align-self:start;width:100%}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig polyline{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:6}
+.fig .fr{stroke:var(--fg)}.fig .bk{stroke:var(--fback)}
+.card h3{font-weight:700;font-size:26px}
+.reps{display:inline-block;margin:4px 0 8px;font-weight:700;color:var(--acc)}
+.card ol{margin:0 0 8px;padding-left:22px}
+.card li{margin-bottom:3px}
+.err{margin:0 0 12px;font-size:15px;color:var(--mut)}
+.err b{color:var(--fg)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.acts a,.acts button{min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:10px;text-decoration:none;font-weight:600;font-size:15px}
+.vid{background:var(--acc);color:var(--accfg)}
+.out{border:2px solid var(--line);background:transparent;color:var(--fg)}
+.done .chk{background:var(--acc);border-color:var(--acc);color:var(--accfg)}
+.st{margin:32px 0 16px;font-weight:800;font-size:clamp(27px,5vw,34px)}
+.rest{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;font-size:18px;max-width:720px}
+.note{margin:16px 0 0;font-size:14px;color:var(--mut)}
+@media(max-width:600px){.card{grid-template-columns:minmax(0,1fr)}.fig{max-width:220px;margin:0 auto}}
+</style>
+<main><div class="wrap" id="day"></div></main>
+
+<style>
+.tband{background:var(--band);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:28px 0 44px}
+.tband h2{font-weight:800;font-size:clamp(30px,6vw,40px);margin-bottom:16px}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.pre button{min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--bline);background:transparent;color:var(--fg);font-weight:600}
+.pre button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--accfg)}
+.clock{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center}
+.lbl{font:700 clamp(28px,6vw,44px)/1.05 var(--disp)}
+.meta{opacity:.85;margin-top:4px}
+.big{font:800 clamp(72px,20vw,144px)/1 var(--disp);font-variant-numeric:tabular-nums;color:var(--acc)}
+.bar{height:10px;margin:16px 0;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width 1s linear}
+.tb{display:flex;flex-wrap:wrap;gap:12px}
+.tb button{min-height:52px;padding:10px 26px;border-radius:12px;border:0;font-weight:700;font-size:18px}
+#go{background:var(--acc);color:var(--accfg);min-width:140px}
+#rs{background:rgba(255,255,255,.08);color:var(--fg)}
+@media(max-width:520px){.clock{grid-template-columns:minmax(0,1fr)}}
+.plan{padding:16px 0 calc(48px + env(safe-area-inset-bottom))}
+.ph{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.ph li{display:flex;flex-direction:column;gap:4px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px}
+.ph li.on{border-color:var(--acc)}
+.ph small{font-size:14px;font-weight:600;color:var(--mut)}
+.ph b{font:700 22px/1.1 var(--disp)}
+</style>
+<section class="tband" aria-labelledby="tmh">
+  <div class="wrap">
+    <h2 id="tmh">Temporizador</h2>
+    <div class="pre" id="pre" role="group" aria-label="Modo del temporizador"></div>
+    <div class="clock">
+      <div><div class="lbl" id="tl"></div><div class="meta" id="tn"></div><div class="meta" id="tbk"></div></div>
+      <div class="big" id="tt">0:00</div>
+    </div>
+    <div class="bar"><i id="tp"></i></div>
+    <div class="tb"><button id="go">Iniciar</button><button id="rs">Reiniciar</button></div>
+    <p class="note">Pita en los últimos 3 segundos y en cada cambio. Sube el volumen del teléfono.</p>
+  </div>
+</section>
+
+<section class="plan">
+  <div class="wrap">
+    <h2 class="st">Plan de 6–8 semanas</h2>
+    <ol class="ph" id="ph"></ol>
+    <p class="note">Lo que más se nota en el abdomen es la alimentación: proteína en cada comida, verduras y nada de bebidas azucaradas ni alcohol.</p>
+  </div>
+</section>
+
+<script src="config.js"></script>
+<script>
+{
+const ST={h:[58,22],s:[58,34],p:[58,64],k:[60,86],f:[60,110],e:[60,50],w:[62,64]};
+const SQ={h:[66,48],s:[63,60],p:[44,80],k:[66,84],f:[60,110],e:[74,70],w:[72,62]};
+const PL={h:[97,82],s:[86,86],p:[52,96],k:[35,102],f:[18,108],e:[86,97],w:[86,108]};
+const DB={h:[16,98],s:[28,102],p:[56,104],k:[58,84],f:[76,84],e:[30,86],w:[32,70]};
+const BR={h:[16,100],s:[28,104],p:[56,104],k:[70,86],f:[82,108],k2:[76,94],f2:[98,88],e:[40,108],w:[54,108]};
+const HG={h:[60,36],s:[60,46],p:[60,76],k:[57,94],f:[57,108],k2:[63,94],f2:[63,108],e:[45,30],w:[42,14],e2:[75,30],w2:[78,14]};
+const TP={h:[60,12],s:[60,24],p:[60,54],k:[57,72],f:[57,90],k2:[63,72],f2:[63,90],e:[36,26],w:[42,14],e2:[84,26],w2:[78,14]};
+const RW={h:[92,54],s:[80,58],p:[48,70],k:[50,90],f:[44,110],k2:[66,88],f2:[72,110],e2:[76,74],w2:[70,88],e:[80,76],w:[80,92]};
+const L2={k:[56,86],f:[54,110],k2:[64,86],f2:[66,110]};
+const F={
+goblet:{a:{...ST,e:[66,48],w:[64,38]},b:SQ,pr:['kb']},
+pull:{a:HG,b:TP,pr:['bar']},
+chin:{a:{...HG,e:[52,30],w:[50,14],e2:[68,30],w2:[70,14]},b:{...TP,e:[44,28],w:[50,14],e2:[76,28],w2:[70,14]},pr:['bar']},
+push:{a:{h:[97,62],s:[86,68],p:[52,84],k:[35,96],f:[18,108],e:[86,88],w:[86,108]},b:{h:[97,90],s:[85,94],p:[51,100],k:[34,104],f:[18,108],e:[70,100],w:[86,108]}},
+row:{a:RW,b:{...RW,e:[62,52],w:[72,66]},pr:['kb']},
+rdl:{a:ST,b:{h:[92,48],s:[80,50],p:[46,66],k:[54,88],f:[58,110],e:[80,66],w:[80,82]},pr:['kb']},
+swing:{a:{h:[90,50],s:[78,52],p:[46,68],k:[54,88],f:[58,110],e:[66,68],w:[56,82]},b:{...ST,k:[59,86],e:[72,38],w:[86,38]},pr:['kb']},
+burpee:{a:{...ST,e:[64,22],w:[66,8]},b:PL},
+mtn:{a:{...PL,p:[54,90],k:[72,96],f:[60,106],k2:[37,98],f2:[20,108]},b:{...PL,p:[54,90],k:[37,98],f:[20,108],k2:[72,96],f2:[60,106]}},
+bulg:{a:{h:[58,22],s:[58,34],p:[56,64],k:[70,88],f:[70,110],k2:[42,86],f2:[26,90],e:[56,50],w:[56,64]},b:{h:[57,40],s:[56,52],p:[52,82],k:[76,90],f:[70,110],k2:[44,104],f2:[26,90],e:[55,68],w:[55,82]},pr:['kb','bench']},
+press:{a:{...ST,k:[57,86],f:[56,110],k2:[63,86],f2:[64,110],e:[72,44],w:[70,32],e2:[50,48],w2:[48,62]},b:{...ST,k:[57,86],f:[56,110],k2:[63,86],f2:[64,110],e:[68,20],w:[66,6],e2:[50,48],w2:[48,62]},pr:['kb']},
+bandrow:{a:{...ST,e:[76,42],w:[94,44]},b:{...ST,e:[44,46],w:[64,44]},pr:['band'],an:[114,44]},
+bridge:{a:BR,b:{...BR,s:[28,102],p:[58,86],k:[78,82],k2:[80,76],f2:[102,64]}},
+knee:{a:{h:[66,30],s:[60,38],p:[60,68],k:[60,88],f:[60,106],e:[60,26],w:[60,14]},b:{h:[66,30],s:[60,38],p:[63,66],k:[82,58],f:[84,80],e:[60,26],w:[60,14]},pr:['bar']},
+pallof:{a:{...ST,...L2,e:[66,52],w:[64,44]},b:{...ST,...L2,e:[78,42],w:[94,44]},pr:['band'],an:[6,44]},
+deadbug:{a:DB,b:{...DB,k2:[74,100],f2:[96,104],e2:[16,90],w2:[4,96]}},
+plank:{a:{h:[97,92],s:[85,96],p:[52,98],k:[34,103],f:[16,108],e:[84,108],w:[100,108]},b:{h:[97,91],s:[85,95],p:[52,94],k:[34,102],f:[16,108],e:[84,108],w:[100,108]}},
+jsq:{a:{...SQ,e:[52,66],w:[42,74]},b:{h:[58,8],s:[58,20],p:[58,50],k:[60,72],f:[58,96],e:[64,8],w:[66,-4]}}
+};
+const X=x=>({...x,k2:x.k2||x.k,f2:x.f2||x.f,e2:x.e2||x.e,w2:x.w2||x.w});
+for(const k in F){F[k].a=X(F[k].a);F[k].b=X(F[k].b)}
+
+const E={
+goblet:["Sentadilla goblet","15 reps · baja en 3 s",["Pesa rusa pegada al pecho, codos hacia abajo.","Pies al ancho de hombros, puntas un poco hacia afuera.","Baja con la espalda recta hasta que la cadera pase la rodilla y sube empujando el suelo."],"Rodillas hacia adentro o talones que se levantan.","sentadilla goblet kettlebell técnica"],
+pull:["Dominadas","Máximo de reps · con elástico si cuesta",["Agarre con palmas hacia adelante, un poco más ancho que los hombros.","Baja los hombros (aléjalos de las orejas) antes de tirar.","Sube hasta pasar la barbilla sobre la barra y baja controlado. Elástico: amárralo a la barra y apoya la rodilla en él."],"Balancearse o hacer medias repeticiones.","dominadas asistidas con banda elástica técnica"],
+push:["Flexiones","12–20 reps",["Manos bajo los hombros, cuerpo recto de cabeza a talones.","Baja hasta casi tocar el suelo, codos a unos 45° del cuerpo.","Empuja fuerte hasta estirar los brazos."],"Dejar caer la cadera. Si cuesta, apoya las rodillas.","flexiones de pecho técnica correcta"],
+row:["Remo a una mano con pesa rusa","12 por lado",["Un pie adelante, mano libre en la rodilla, espalda recta e inclinada.","La pesa cuelga bajo el hombro.","Tira llevando el codo hacia la cadera, aprieta la espalda y baja lento."],"Girar el tronco para subir la pesa.","remo a una mano kettlebell técnica"],
+rdl:["Peso muerto rumano","15 reps",["De pie, pesa con ambas manos frente a los muslos.","Rodillas apenas flectadas: lleva la cadera hacia atrás, como cerrando una puerta con el trasero.","Baja la pesa pegada a las piernas hasta sentir tensión detrás del muslo y sube apretando glúteos."],"Encorvar la espalda o convertirlo en sentadilla.","peso muerto rumano kettlebell técnica"],
+swing:["Swing con pesa rusa","15 reps",["Pies algo más anchos que los hombros, pesa con ambas manos.","Lleva la pesa entre las piernas doblando la cadera, no la rodilla.","Empuja la cadera adelante de golpe: la pesa sube sola hasta el pecho. Los brazos solo guían."],"Subir la pesa con los brazos o hacer sentadilla.","kettlebell swing técnica principiantes"],
+burpee:["Burpees","10 reps",["De pie, baja y apoya las manos en el suelo.","Lleva los pies atrás a plancha (con flexión si puedes).","Vuelve los pies a las manos y salta con los brazos arriba."],"Hundir la zona lumbar en la plancha.","burpees técnica correcta"],
+mtn:["Escaladores","Alternativa a burpees · 30 s",["Plancha alta, manos bajo los hombros.","Lleva una rodilla al pecho y cambia de pierna rápido, como corriendo.","Cadera baja y abdomen apretado."],"Subir la cadera.","mountain climbers ejercicio técnica"],
+bulg:["Zancada búlgara","10 por pierna",["Empeine del pie de atrás sobre una silla o sillón firme.","Pie de adelante a un paso largo, pesa en la mano.","Baja la rodilla de atrás hacia el suelo con el tronco erguido y sube empujando con el talón de adelante."],"Pie de adelante muy cerca. Sin silla: zancada hacia atrás.","sentadilla búlgara técnica en casa"],
+chin:["Dominadas supinas","Máximo de reps",["Palmas hacia ti, manos al ancho de hombros.","Tira llevando el pecho hacia la barra, codos hacia abajo.","Baja lento, en 3 s, hasta estirar los brazos."],"Subir con impulso de piernas.","chin ups dominadas supinas técnica"],
+press:["Press de hombro con pesa rusa","10 por brazo",["Pesa apoyada en el antebrazo a la altura del hombro.","Aprieta glúteos y abdomen.","Empuja hacia arriba hasta estirar el brazo junto a la oreja y baja controlado."],"Arquear la espalda baja para subir.","press de hombro kettlebell una mano técnica"],
+bandrow:["Remo con elástico","15 reps",["Amarra el elástico a una reja, poste o la barra a la altura del pecho.","Brazos estirados al frente, retrocede hasta que tense.","Tira llevando los codos atrás y junta los omóplatos 1 s."],"Encoger los hombros hacia las orejas.","remo con banda elástica de pie"],
+bridge:["Puente de glúteo a una pierna","12 por lado",["Boca arriba, un pie apoyado cerca del glúteo y la otra pierna estirada.","Empuja con el talón y sube la cadera hasta alinear rodilla, cadera y hombro.","Aprieta el glúteo 1 s arriba y baja lento."],"Empujar con la espalda baja en vez del glúteo.","puente de glúteo a una pierna técnica"],
+knee:["Elevación de rodillas colgado","10–15 reps",["Cuélgate de la barra con brazos estirados.","Sube las rodillas al pecho redondeando un poco la pelvis.","Baja lento sin balancearte. Más difícil: piernas estiradas."],"Balancear el cuerpo para subir.","elevación de rodillas en barra abdominales"],
+pallof:["Pallof press con elástico","12 por lado",["Elástico amarrado a la altura del pecho, a tu costado.","Sostenlo con ambas manos pegado al pecho.","Estira los brazos al frente sin dejar que el tronco gire, aguanta 2 s y vuelve."],"Dejar que el elástico te gire.","pallof press banda elástica"],
+deadbug:["Dead bug","10 por lado",["Boca arriba, brazos al techo y rodillas a 90° sobre la cadera.","Pega la espalda baja al suelo.","Estira un brazo atrás y la pierna contraria adelante sin despegar la espalda; vuelve y cambia."],"Que se arquee la espalda baja.","dead bug ejercicio abdominal técnica"],
+plank:["Plancha","45–60 s",["Antebrazos en el suelo, codos bajo los hombros.","Cuerpo recto de cabeza a talones.","Aprieta glúteos y abdomen y respira normal."],"Cadera muy alta o hundida.","plancha abdominal técnica correcta"],
+jsq:["Sentadilla con salto","40 s",["Pies al ancho de hombros, baja a sentadilla.","Salta explosivo estirando todo el cuerpo.","Aterriza suave con las rodillas flectadas y encadena la siguiente."],"Aterrizar con las piernas rígidas.","sentadilla con salto técnica"]
+};
+const CORE=['knee','pallof','deadbug','plank'];
+const D=[
+{k:'Lun',n:'Lunes',t:'Fuerza A',g:'Fuerza',f:'4 rondas de todo el circuito · descanso 60–90 s entre rondas',ex:['goblet','pull','push','row','rdl'],tm:'rest'},
+{k:'Mar',n:'Martes',t:'Quema de grasa',g:'HIIT',f:'EMOM 20 min: al inicio de cada minuto impar 15 swings, en los pares 10 burpees (o 30 s de escaladores). Descansa lo que sobre del minuto.',ex:['swing','burpee','mtn'],core:1,tm:'emom'},
+{k:'Mié',n:'Miércoles',g:'Suave',r:'Día activo suave: caminata rápida o trote de 30–40 minutos y luego estiramientos.'},
+{k:'Jue',n:'Jueves',t:'Fuerza B',g:'Fuerza',f:'4 rondas de todo el circuito · descanso 60–90 s entre rondas',ex:['bulg','chin','press','bandrow','bridge'],tm:'rest'},
+{k:'Vie',n:'Viernes',t:'HIIT + abdomen',g:'HIIT',f:'5 rondas: 40 s swings · 20 s descanso · 40 s sentadilla con salto · 20 s descanso',ex:['swing','jsq'],core:1,tm:'hiit'},
+{k:'Sáb',n:'Sábado',g:'Descanso',r:'Descanso o caminata. El cuerpo se recupera y sigue quemando grasa también hoy.'},
+{k:'Dom',n:'Domingo',g:'Partido',r:'Día de partido. El fútbol es tu cardio fuerte de la semana: hidrátate bien y come proteína después.'}
+];
+const PH=[
+{w:[1,2],t:'Técnica',x:'Aprende bien cada movimiento, sobre todo el swing. Completa las rondas sin apuro.'},
+{w:[3,4],t:'Más trabajo',x:'Suma 2–3 repeticiones por ejercicio o baja el descanso a 45–60 s.'},
+{w:[5,6],t:'Más volumen',x:'Fuerza en 5 rondas en vez de 4. EMOM más intenso: 18 swings.'},
+{w:[7,8],t:'Nuevo ciclo',x:'Compra una pesa de 16 kg y vuelve a empezar desde la semana 1 con más peso.'}
+];
+
+const $=id=>document.getElementById(id);
+const get=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const now=new Date(),ti=(now.getDay()+6)%7;
+const dkey='rutina-hecho-'+now.getFullYear()+'-'+(now.getMonth()+1)+'-'+now.getDate();
+let done=new Set(get(dkey,[])),week=get('rutina-semana',1),cur=ti;
+const yt=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q);
+const gi=q=>'https://www.google.com/search?tbm=isch&q='+encodeURIComponent(q);
+
+function renderWeek(){
+  const p=PH.find(x=>x.w.includes(week))||PH[0];
+  $('wkn').textContent='Semana '+week;$('wkt').textContent=p.t+': '+p.x;
+  $('wkm').disabled=week<=1;$('wkp').disabled=week>=8;
+  $('ph').innerHTML=PH.map(x=>`<li class="${x===p?'on':''}"><small>Semanas ${x.w[0]}–${x.w[1]}</small><b>${x.t}</b><span>${x.x}</span></li>`).join('');
+}
+$('wkm').onclick=()=>{week=Math.max(1,week-1);put('rutina-semana',week);renderWeek()};
+$('wkp').onclick=()=>{week=Math.min(8,week+1);put('rutina-semana',week);renderWeek()};
+
+$('days').innerHTML=D.map((d,i)=>`<button data-i="${i}"><b>${d.k}</b><small>${i===ti?'Hoy':d.g}</small></button>`).join('');
+
+const card=(id,sec)=>{const[n,r,s,er,q]=E[id];const u=sec+'-'+id,ok=done.has(u);return `<article class="card${ok?' done':''}" data-u="${u}">
+<button class="fig" data-f="${id}" aria-label="${n}: figura animada, toca para pausar"><svg viewBox="0 -6 120 122" aria-hidden="true"></svg></button>
+<div><h3>${n}</h3><span class="reps">${r}</span><ol>${s.map(x=>`<li>${x}</li>`).join('')}</ol>
+<p class="err"><b>Ojo:</b> ${er}</p>
+<div class="acts"><a class="vid" href="${yt(q)}" target="_blank" rel="noopener">▶ Ver video</a><a class="out" href="${gi(q)}" target="_blank" rel="noopener">Imágenes</a><button class="out chk">${ok?'✓ Hecho':'Marcar hecho'}</button></div></div></article>`};
+
+let figs=[];
+function render(){
+  const d=D[cur];
+  [...$('days').children].forEach((b,i)=>b.setAttribute('aria-current',i===cur));
+  if(d.r){$('day').innerHTML=`<div class="dh"><h2>${d.n}</h2></div><div class="rest">${d.r}</div>`;figs=[];setPreset(null);return}
+  const all=[...d.ex.map(x=>'m-'+x),...(d.core?CORE.map(x=>'c-'+x):[])];
+  const n=all.filter(u=>done.has(u)).length;
+  $('day').innerHTML=`<div class="dh"><div><h2>${d.n} · ${d.t}</h2><p class="fmt">${d.f}</p></div><div class="prog"><span>${n}</span> de ${all.length} ${cur===ti?'hechos hoy':'ejercicios'}</div></div>
+<details class="warm"><summary>Calentamiento · 5 min</summary><ul><li>1 min trote en el lugar</li><li>10 balanceos de pierna por lado</li><li>10 rotaciones de cadera</li><li>10 aperturas de brazos con elástico (pull-aparts)</li></ul></details>
+<div class="grid">${d.ex.map(x=>card(x,'m')).join('')}</div>
+${d.core?`<h2 class="st">Circuito de abdomen · 3 rondas</h2><div class="grid">${CORE.map(x=>card(x,'c')).join('')}</div>`:''}
+<p class="note">Las figuras son esquemas: tócalas para pausarlas. Para el detalle fino, abre el video.</p>`;
+  figs=[...$('day').querySelectorAll('.fig')].map(b=>({b,svg:b.querySelector('svg'),f:F[b.dataset.f],stop:false}));
+  figs.forEach(o=>o.b.addEventListener('click',()=>{o.stop=!o.stop}));
+  draw(performance.now(),true);setPreset(d.tm);
+}
+$('days').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=+b.dataset.i;render();scrollTo({top:$('day').offsetTop-80})});
+$('day').addEventListener('click',e=>{const c=e.target.closest('.chk');if(!c)return;const u=c.closest('.card').dataset.u;done.has(u)?done.delete(u):done.add(u);put(dkey,[...done]);const y=scrollY;render();scrollTo(0,y)});
+
+const L=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+const pl=(pts,c)=>`<polyline class="${c}" points="${pts.map(p=>p.join(',')).join(' ')}"/>`;
+function fig(f,t){
+  const P={};for(const k in f.a)P[k]=L(f.a[k],f.b[k],t);
+  const pr=f.pr||[];let s=`<line x1="4" y1="111" x2="116" y2="111" stroke="#2c2c31" stroke-width="2"/>`;
+  if(pr.includes('bench'))s+=`<rect x="12" y="93" width="26" height="17" rx="3" fill="#2c2c31"/>`;
+  if(pr.includes('bar'))s+=`<line x1="22" y1="14" x2="98" y2="14" stroke="#a1a1aa" stroke-width="4" stroke-linecap="round"/>`;
+  if(pr.includes('band'))s+=`<line x1="${f.an[0]}" y1="${f.an[1]}" x2="${P.w[0]}" y2="${P.w[1]}" stroke="#c6ff3d" stroke-width="2.5" stroke-dasharray="4 3"/><circle cx="${f.an[0]}" cy="${f.an[1]}" r="3" fill="#a1a1aa"/>`;
+  s+=pl([P.p,P.k2,P.f2],'bk')+pl([P.s,P.e2,P.w2],'bk')+pl([P.h,P.s,P.p],'fr')+pl([P.p,P.k,P.f],'fr')+pl([P.s,P.e,P.w],'fr');
+  s+=`<circle cx="${P.h[0]}" cy="${P.h[1]}" r="7.5" fill="#f4f4f5"/>`;
+  if(pr.includes('kb'))s+=`<circle cx="${P.w[0]}" cy="${P.w[1]+7}" r="6.5" fill="#c6ff3d"/><circle cx="${P.w[0]}" cy="${P.w[1]}" r="3" fill="none" stroke="#c6ff3d" stroke-width="2.2"/>`;
+  return s;
+}
+const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function draw(t0,force){const t=(1-Math.cos(t0/2600*2*Math.PI))/2;for(const o of figs){if(o.stop&&!force)continue;o.svg.innerHTML=fig(o.f,rm?0:t)}}
+(function loop(t){if(!rm)draw(t);requestAnimationFrame(loop)})(0);
+
+/* temporizador */
+const PRE={
+rest:{n:'Descanso 90 s',seq:[['Descanso entre rondas',90]]},
+emom:{n:'EMOM 20 min',seq:Array.from({length:20},(_,i)=>[i%2===0?'15 swings':'10 burpees',60])},
+hiit:{n:'HIIT 40/20 × 5',seq:Array.from({length:5},()=>[['Swings',40],['Descanso',20],['Sentadilla con salto',40],['Descanso',20]]).flat()},
+plank:{n:'Plancha 60 s',seq:[['Plancha',60]]}
+};
+$('pre').innerHTML=Object.entries(PRE).map(([k,p])=>`<button data-k="${k}">${p.n}</button>`).join('');
+let pk='rest',seq=PRE.rest.seq,idx=0,left=seq[0][1],run=false,fin=false,tick=null,ac=null;
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function show(){
+  const[l,sec]=seq[idx];
+  $('tl').textContent=fin?'¡Terminado!':l;$('tt').textContent=fmt(left);
+  $('tn').textContent=fin?'Buen trabajo':seq[idx+1]?'Sigue: '+seq[idx+1][0]:'Último bloque';
+  $('tbk').textContent='Bloque '+(idx+1)+' de '+seq.length;
+  $('tp').style.width=(fin?100:(sec-left)/sec*100)+'%';
+  $('go').textContent=run?'Pausa':fin?'Otra vez':'Iniciar';
+}
+function load(k){run=false;clearInterval(tick);pk=k;seq=PRE[k].seq;idx=0;left=seq[0][1];fin=false;
+  [...$('pre').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));show()}
+function setPreset(k){if(k&&!run)load(k)}
+function beep(f,d){if(navigator.vibrate)navigator.vibrate(d>.3?300:80);if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.25,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function step(){
+  left--;
+  if(left>0){if(left<=3)beep(660,.15);show();return}
+  if(idx+1>=seq.length){run=false;fin=true;clearInterval(tick);left=0;beep(990,.8);show();return}
+  idx++;left=seq[idx][1];beep(990,.4);show();
+}
+$('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(b)load(b.dataset.k)});
+$('go').onclick=()=>{
+  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  if(fin){load(pk)}
+  run=!run;clearInterval(tick);if(run)tick=setInterval(step,1000);show();
+};
+$('rs').onclick=()=>load(pk);
+
+/* recordatorios */
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function hint(t){$('hint').hidden=!t;$('hint').textContent=t||''}
+function remUI(on){$('rem').setAttribute('aria-pressed',on);$('remt').textContent=on?'Recordatorios activados':'Activar recordatorios'}
+window.addEventListener('rutina-push-ready',()=>remUI(window.RutinaPush.isEnabled()));
+$('rem').onclick=async()=>{
+  hint('');
+  const P=window.RutinaPush;
+  if(!P){hint('No se pudo cargar el sistema de avisos. Revisa tu conexión y vuelve a abrir la app.');return}
+  const on=P.isEnabled();
+  if(!on&&isIOS&&!standalone){hint('En iPhone primero agrega la app a la pantalla de inicio (Compartir → Agregar a inicio) y actívalos desde ahí.');return}
+  if(!P.configured){hint('Falta configurar Firebase en config.js.');return}
+  $('rem').disabled=true;
+  try{remUI(on?await P.disable():await P.enable())}
+  catch(e){const m=String(e&&e.message||e);hint(m.includes('denied')?'Las notificaciones están bloqueadas. Actívalas en los ajustes del teléfono para esta app.':m.includes('unsupported')?'Este navegador no permite notificaciones. En iPhone usa la app instalada; en Android, Chrome.':'No se pudo activar. Revisa tu conexión e intenta de nuevo.')}
+  finally{$('rem').disabled=false}
+};
+
+load('rest');renderWeek();render();
+}
+</script>
+<script type="module" src="push.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "rutina-en-casa",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "recordatorios": "node scripts/enviar-recordatorios.mjs"
+  },
+  "dependencies": {
+    "firebase-admin": "14.7.0"
+  }
+}
